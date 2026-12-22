@@ -18,8 +18,11 @@ juce_add_plugin(TheMitch
     COMPANY_NAME "uFx"
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE Mtch
-    FORMATS VST3 Standalone
+    FORMATS VST3 Standalone AU
     PRODUCT_NAME "TheMitch"
+    BUNDLE_ID com.ufxaudio.themitch
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "TheMitch needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
