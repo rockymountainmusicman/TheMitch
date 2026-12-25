@@ -41,7 +41,7 @@ private:
 
     TwinWaveView waves;
     std::unique_ptr<ufx::PresetBar> presets;   // factory presets + your own (Save / Delete)
-    Knob detune, delay, width, mix, tone, output;
+    Knob detune, delay, width, mix, tone, wheel, output;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TheMitchEditor)
 };

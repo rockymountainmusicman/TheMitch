@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/MitchDsp.h"
+#include "dsp/WheelMotion.h"
 
 // TheMitch: micro pitch-shift doubler (left voice up, right voice down, short delays, width, mix, tone).
 class TheMitchProcessor : public juce::AudioProcessor
@@ -44,6 +45,7 @@ public:
 private:
     mitch::Doubler doubler;
     juce::AudioBuffer<float> scratch;
+    WheelMotion wheel;                          // Hidden Wheel: moves the finished sound very slightly, off by default
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TheMitchProcessor)
 };

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(TheMitch VERSION 0.1.0 LANGUAGES C CXX)
+project(TheMitch VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -45,7 +45,8 @@ target_sources(TheMitch PRIVATE
     Source/PluginEditor.cpp
     Source/PluginEditor.h
     Source/UserPresets.h
-    Source/dsp/MitchDsp.h)
+    Source/dsp/MitchDsp.h
+    Source/dsp/WheelMotion.h)
 
 target_compile_definitions(TheMitch PUBLIC
     JUCE_WEB_BROWSER=0

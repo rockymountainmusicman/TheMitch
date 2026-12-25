@@ -52,6 +52,7 @@ TheMitchEditor::TheMitchEditor (TheMitchProcessor& p)
     setupKnob (width,  "width",  "WIDTH",  " %");
     setupKnob (mix,    "mix",    "MIX",    " %");
     setupKnob (tone,   "tone",   "TONE",   " Hz");
+    setupKnob (wheel,  "wheel",  "HIDDEN WHEEL", "");
     setupKnob (output, "output", "OUTPUT", " dB");
 
     {
@@ -112,8 +113,8 @@ void TheMitchEditor::resized()
     waves.setBounds (r.removeFromTop (190));
     r.removeFromTop (14);
 
-    const int cellW = r.getWidth() / 6;
-    for (Knob* k : { &detune, &delay, &width, &mix, &tone, &output })
+    const int cellW = r.getWidth() / 7;
+    for (Knob* k : { &detune, &delay, &width, &mix, &tone, &wheel, &output })
     {
         auto c = r.removeFromLeft (cellW);
         k->l.setBounds (c.removeFromTop (18));

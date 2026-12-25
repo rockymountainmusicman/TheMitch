@@ -23,6 +23,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout TheMitchProcessor::createLay
     l.add (fl ("mix",    "Mix",    { 0.f, 100.f, 0.1f }, 50.f, 0));
     l.add (fl ("tone",   "Tone",   { 2000.f, 20000.f, 1.f, 0.4f }, 20000.f, 0));
     l.add (fl ("output", "Output", { -18.f, 18.f, 0.1f }, 0.f, 1));
+    l.add (std::make_unique<APF> (juce::ParameterID { "wheel", 1 }, "Hidden Wheel", juce::NormalisableRange<float> (0.f, 50.f, 1.f), 0.f,
+        juce::AudioParameterFloatAttributes()
+            .withStringFromValueFunction ([] (float v, int) { return v < 0.5f ? juce::String ("Off") : juce::String (juce::roundToInt (v)) + " %"; })
+            .withValueFromStringFunction ([] (const juce::String& t) { return t.getFloatValue(); })));
     return l;
 }
 
@@ -44,6 +48,7 @@ bool TheMitchProcessor::isBusesLayoutSupported (const BusesLayout& l) const
 void TheMitchProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     doubler.prepare (sampleRate);
+    wheel.prepare (sampleRate);
     scratch.setSize (2, juce::jmax (64, samplesPerBlock));
 }
 
@@ -79,6 +84,8 @@ void TheMitchProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         auto* o = buffer.getWritePointer (0);
         for (int i = 0; i < n; ++i) o[i] = 0.5f * (scratch.getSample (0, i) + scratch.getSample (1, i));
     }
+    const float wheelAmount = apvts.getRawParameterValue ("wheel")->load() * 0.01f * juce::jmin (1.0f, (float) p.mix * 0.02f);   // nothing left at Mix 0
+    wheel.process (buffer.getWritePointer (0), buffer.getWritePointer (numCh >= 2 ? 1 : 0), n, wheelAmount, 2.5f);
     level.store (buffer.getMagnitude (0, n));
 }
 
@@ -99,6 +106,7 @@ namespace
             { "Mono Safe Lift",   { { "detune", 9.f },  { "delay", 8.f },  { "width", 35.f }, { "mix", 40.f } } },
             { "Extreme Detune",   { { "detune", 45.f }, { "delay", 30.f }, { "mix", 70.f } } },
             { "Wet Only",         { { "detune", 14.f }, { "delay", 16.f }, { "mix", 100.f } } },
+            { "Double on the Wheel", { { "detune", 9.f }, { "delay", 12.f }, { "mix", 45.f }, { "wheel", 20.f } } },
         };
         return t;
     }
@@ -139,7 +147,12 @@ void TheMitchProcessor::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
+        {
+            const bool hasWheel = xml->getChildByAttribute ("id", "wheel") != nullptr;
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            if (! hasWheel)      // settings saved before Hidden Wheel existed keep the sound they were made with
+                if (auto* p = apvts.getParameter ("wheel")) p->setValueNotifyingHost (0.0f);
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new TheMitchProcessor(); }
