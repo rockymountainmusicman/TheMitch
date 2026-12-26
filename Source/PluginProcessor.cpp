@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 
@@ -30,7 +31,7 @@ TheMitchProcessor::TheMitchProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -43,12 +44,14 @@ bool TheMitchProcessor::isBusesLayoutSupported (const BusesLayout& l) const
 
 void TheMitchProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    bookends.prepare (sampleRate);
     doubler.prepare (sampleRate);
     scratch.setSize (2, juce::jmax (64, samplesPerBlock));
 }
 
 void TheMitchProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int numCh = buffer.getNumChannels();
@@ -118,7 +121,7 @@ void TheMitchProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
 
     const juce::StringArray keep { "output" };
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (! keep.contains (p->paramID))
                 p->setValueNotifyingHost (p->getDefaultValue());
@@ -128,7 +131,7 @@ void TheMitchProcessor::applyPreset (int index)
             p->setValueNotifyingHost (p->convertTo0to1 (kv.second));
 }
 
-juce::AudioProcessorEditor* TheMitchProcessor::createEditor() { return new TheMitchEditor (*this); }
+juce::AudioProcessorEditor* TheMitchProcessor::createEditor() { return umberfield::withBookends (new TheMitchEditor (*this), apvts); }
 
 void TheMitchProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -137,6 +140,7 @@ void TheMitchProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void TheMitchProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
