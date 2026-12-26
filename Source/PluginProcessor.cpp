@@ -102,6 +102,10 @@ namespace
             { "Mono Safe Lift",   { { "detune", 9.f },  { "delay", 8.f },  { "width", 35.f }, { "mix", 40.f } } },
             { "Extreme Detune",   { { "detune", 45.f }, { "delay", 30.f }, { "mix", 70.f } } },
             { "Wet Only",         { { "detune", 14.f }, { "delay", 16.f }, { "mix", 100.f } } },
+            // one doubling, three ways through Bookends. Match keeps them equally loud
+            { "Bookends Off",     { { "detune", 14.f }, { "delay", 14.f }, { "mix", 55.f }, { "bookends", 0.f }, { "bookendsVolume", 0.f },  { "bookendsMatch", 0.f } } },
+            { "Bookends On",      { { "detune", 14.f }, { "delay", 14.f }, { "mix", 55.f }, { "bookends", 1.f }, { "bookendsVolume", 0.f },  { "bookendsMatch", 1.f } } },
+            { "Bookends Pushed",  { { "detune", 14.f }, { "delay", 14.f }, { "mix", 55.f }, { "bookends", 1.f }, { "bookendsVolume", 12.f }, { "bookendsMatch", 1.f } } },
         };
         return t;
     }
@@ -140,10 +144,12 @@ void TheMitchProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void TheMitchProcessor::setStateInformation (const void* data, int size)
 {
-    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            bookends.restored (*xml);   // songs from before Bookends open without it
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new TheMitchProcessor(); }

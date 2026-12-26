@@ -10,7 +10,7 @@ affiliated with or endorsed by, any hardware or software maker.
 * **Detune** 0 to 50 cents, **Delay** 0 to 40 ms (the right voice uses 1.25x the delay), **Width** (0% = both voices centred, 100% = hard L/R),
   **Mix**, **Tone** (wet low-pass), **Output**.
 * The shifter is a two-tap crossfading delay line, so the wet signal has a fixed delay (the Delay knob) and keeps unity gain; the dry
-  signal is not delayed. Mix 0 is bit-for-bit the input. Mono in is copied to both sides. 9 presets. The window is resizable.
+  signal is not delayed. Mix 0 is bit-for-bit the input. Mono in is copied to both sides. 12 presets. The window is resizable.
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
@@ -41,4 +41,6 @@ Every push builds all three on GitHub. Open the run under **Actions** and downlo
 The strip along the bottom puts the two amplifiers of Umberto's hand-built pedal around the whole plugin: a MOSFET booster with a
 fixed 5k resistor in front and a Fetzer Valve JFET stage behind, with a volume knob ahead of the JFET. It is off by default and then a plain wire, so songs
 saved before it sound the same. **Volume** at 0 dB is as loud as without Bookends; higher is louder and warmer. Switched on, the
-two stages add about one sample of delay (0.02 ms), which is not reported to the host. Factory presets leave the strip as it is.
+two stages add about one sample of delay (0.02 ms), which is not reported to the host. **Match** takes off afterwards what Volume added, so the
+knob brings warmth without a jump in loudness; it is off by default. Factory presets leave the strip as it is, except the three named
+after it: Bookends Off, Bookends On and Bookends Pushed.
